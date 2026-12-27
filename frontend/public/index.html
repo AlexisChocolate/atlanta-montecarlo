@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#030509"><title>Atlanta · Monte Carlo</title>
+ <link rel="stylesheet" href="estilo.css"><link rel="icon" href="marca.svg">
+</head>
+<body>
+<header>
+ <a class="marca" href="#inicio"><img src="marca.svg" alt="">ATLANTA</a>
+ <nav><a href="#inicio">Inicio</a><a href="#mundo">Mundo</a><a href="#area">Área</a><a href="#volumen">Volumen</a></nav>
+ <button id="help">Guía <i>?</i></button>
+</header>
+<main>
+<section id="inicio">
+ <canvas id="earth" aria-hidden="true"></canvas>
+ <div class="hero">
+ <p class="eyebrow">SIMULACIÓN DE MONTE CARLO</p>
+ <h1>Medir con el azar</h1>
+ <p>Estima el área de un contorno irregular a partir de un plano o una imagen.</p>
+ <div class="actions"><button class="primary" data-world>Modo Mundo <span>↗</span></button><button data-upload>Subir plano <span>↑</span></button><button data-demo>Practicar con el Titicaca <span>↗</span></button></div>
+ </div>
+ <button id="stepStart">Tutorial con mi imagen del Titicaca →</button><footer><span>01 &nbsp; / &nbsp; Área</span><a href="#volumen">Explorar modelos 3D &nbsp; →</a></footer>
+</section>
+
+<section id="mundo" hidden>
+ <div class="bar"><div><small>ATLANTA</small><h2>Modo Mundo</h2></div><button data-demo>Titicaca sin conexión</button></div>
+ <div class="globeGrid">
+ <div id="satPanel" class="satPanel orbit">
+ <div class="satView">
+ <canvas id="planet" tabindex="0" width="900" height="900" aria-label="Globo terrestre. Gira con las flechas y pulsa Enter para acercarte."></canvas>
+ <button id="returnGlobe" hidden>← Globo</button>
+ <div class="zoom"><button id="atlasMinus" aria-label="Alejar">−</button><button id="atlasPlus" aria-label="Acercar">+</button></div>
+ <span id="lowCredit" class="credits" hidden>Mapa de práctica · baja resolución</span><a id="satCredit" class="credits" href="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer" target="_blank" rel="noopener">Esri World Imagery · Vantor, Earthstar Geographics y colaboradores ↗</a>
+ </div>
+ </div>
+ <aside>
+ <h3 id="worldHeading">Explora la Tierra</h3>
+ <p id="worldHelp"></p>
+ <div id="trips"><button data-trip="1">Taquile<span>Isla</span></button><button data-trip="2">Central Park<span>Parque</span></button><button data-trip="3">Maracaná<span>Estadio</span></button><button data-trip="13">Madagascar<span>Sin conexión</span></button></div>
+ <select id="places" aria-label="Destinos"><option value="">Ver los 17 destinos</option></select>
+ <div id="example" hidden><strong id="destination"></strong><p id="suggest"></p></div>
+ <p id="atlasNote" role="status"></p><button class="primary" id="measureHere" disabled>Marcar cuadro →</button>
+ <button id="retry" hidden>Volver a cargar</button><button id="lowMode">Usar mapa sin conexión</button>
+ <details id="position"><summary>Coordenadas y ubicación</summary>
+ <form id="coords"><label for="coordText">Latitud, longitud</label><div><input id="coordText" required placeholder="-15.840, -69.340"><button>Ir</button></div></form>
+ <button id="locate">◎ &nbsp; Mi ubicación</button></details>
+ <div class="readout"><strong id="centerInfo"></strong><p id="worldScale"></p></div>
+ <p class="fine">Vista satelital en línea con Esri. El proveedor recibe la zona consultada.</p>
+ </aside></div>
+</section>
+<section id="area" hidden>
+ <div class="bar"><div><small>ÁREA</small><h2 id="filename">Lago Titicaca</h2></div>
+ <div class="actions"><button data-world>Mundo</button><button data-demo>Cargar Titicaca</button><button data-upload>Subir plano ↑</button></div></div>
+ <div class="grid">
+ <div class="editor">
+ <div class="tools">
+ <button data-tool="move" title="Mover y editar vértices">Editar</button><button data-tool="draw">Trazar</button><button data-tool="ai">✧ Detectar con IA</button>
+ <button id="undo" title="Deshacer (Ctrl+Z)">Deshacer</button><button id="clear">Borrar trazos</button>
+ </div>
+ <div id="viewport"><canvas id="map" aria-label="Lienzo de medición"></canvas>
+ <div class="zoom"><button id="out" aria-label="Alejar">−</button><button id="fit">Ajustar</button><button id="in" aria-label="Acercar">+</button></div>
+ <div id="prompt"><span id="hint"></span><button id="closePath" hidden>Cerrar contorno</button></div>
+ </div>
+ <div id="geoInfo" hidden></div><div class="legend"><span>Contorno</span><span>Cuadro de simulación</span><button id="hide">Ocultar trazos</button></div>
+ </div>
+ <aside>
+ <div id="settings">
+ <small id="phase"></small><h3 id="task"></h3>
+ <p id="refText"></p>
+ <div class="row" id="scaleRow"><label>Longitud de un lado<input type="number" id="side" min="0.000001" max="1000000000" step="any" placeholder="Ej. 80"></label>
+ <label>Unidad<select id="unit"><option>m</option><option>km</option><option>cm</option></select></label></div>
+ <button id="redo">Volver a marcar el cuadro</button><button id="confirm" class="primary">Continuar al área →</button><div id="practiceScale" hidden><label>Distancia de A a B (km)<input id="kilometers" type="number" placeholder="Escribe la distancia"></label></div>
+ <div id="aiControls" hidden><label class="add"><input id="append" type="checkbox"> Añadir otra región</label><label>Tolerancia de color <output id="tolValue">43</output><input id="tol" type="range" value="43" min="2" max="115"></label></div>
+ <div id="config"><details><summary>Configurar simulación</summary>
+ <div class="row"><label>Puntos por intento<input id="points" type="number" min="100" max="100000" value="5000"></label><label>Intentos<input type="number" id="runs" min="2" max="1000" value="64"></label></div>
+ <details><summary>Opciones avanzadas</summary><label>Semilla aleatoria<input id="seed" type="number" min="1" max="1000000" value="11"></label></details>
+ </details><p id="total"></p></div>
+ </div>
+ <div id="results" hidden>
+ <small>ÁREA ESTIMADA</small><h2 id="mean"></h2><div id="margin"></div>
+ <canvas id="chart" width="600" height="165"></canvas>
+ <dl id="detail"></dl><p id="warning"></p>
+ <button id="save">Exportar CSV ↓</button>
+ </div>
+ <div id="status" role="status"></div><button id="simulate" class="primary">Simular área →</button>
+ <button id="cancel" hidden>Cancelar</button>
+ </aside></div>
+ <footer><a href="mapas/titicaca.webp" download>Descargar imagen del Titicaca ↓</a><button id="about">Cómo se calcula</button></footer>
+</section>
+<section id="volumen" hidden>
+ <div class="grid space"><div id="spaceView"><canvas id="space"></canvas></div>
+ <aside><small>DEMOSTRACIÓN 3D</small><h2>Volumen</h2>
+ <p>Elige un modelo para lanzar puntos dentro de su caja.</p>
+ <div class="actions"><button data-model="moon">Esfera</button><button data-model="mount">Montaña</button></div>
+ <h2 id="volumeValue"></h2><p id="volumeInfo"></p><p id="volumeCount"></p>
+ <button id="restart" class="primary">Repetir simulación ↻</button>
+ <p>Modelos ilustrativos. La carga de objetos 3D queda para una próxima versión.</p></aside></div>
+</section>
+</main>
+<dialog id="lesson"><button id="dismissLesson" aria-label="Cerrar">×</button><small>PRÁCTICA GUIADA · TITICACA</small><h2>Tu primera medición</h2><p>1. Descarga el mapa sin marcas. Si ya lo tienes, pasa al segundo paso.</p><a href="mapas/titicaca.webp" download="titicaca.webp" id="getLake">Descargar titicaca.webp ↓</a><p>2. Súbelo desde tu carpeta de descargas. Marcarás un cuadro de unos 180 km por lado y medirás el lago con ayuda de la IA.</p><button id="openLake" class="primary">Subir mi imagen ↑</button><p id="lessonError" role="alert"></p></dialog>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
+<dialog id="guide"><button id="dismiss" aria-label="Cerrar">×</button><small>ATLANTA</small><h2>Cómo medir un área</h2><p><b>Modo Mundo.</b> Navega o pega coordenadas, pulsa Marcar cuadro y marca dos esquinas. La escala es automática. El lado se expresa en el plano de áreas equivalentes. La medición estima superficie horizontal, sin pendientes ni relieve.</p>
+<p><b>1. Elige una imagen.</b> Usa un plano a escala visto desde arriba en PNG, JPG, BMP o WebP. Los archivos se procesan en tu equipo. El ejemplo empieza sin trazar.</p>
+<p><b>2. Coloca el cuadro de referencia.</b> Encierra toda la zona entre dos esquinas opuestas. Indica la longitud real del lado según la escala del plano. En el Titicaca pulsa A y luego B para marcar 180 km por lado. La escala del ejemplo es aproximada.</p>
+<p><b>3. Marca el área.</b> Pulsa los vértices del borde y cierra el contorno. También puedes usar Detectar con IA y pulsar dentro de la zona. Revisa la selección antes de calcular. Si falta la parte sureste del lago, activa Añadir otra región y pulsa dentro de ella.</p>
+<p><b>4. Pulsa Calcular área.</b> Atlanta reparte puntos al azar por todo el cuadro amarillo y cuenta cuántos caen dentro del contorno. En cada intento multiplica el área del cuadro por la fracción de puntos dentro del contorno. El resultado es el promedio de los intentos. El margen indica cuánto puede variar por el azar. Revisa también la escala y el borde.</p>
+<p>El margen solo mide variación del muestreo. La perspectiva, la escala o el contorno pueden introducir otros errores. Esta demostración no acredita superficies catastrales.</p>
+<a href="https://www.hydrosheds.org/products/hydrolakes" target="_blank" rel="noopener">HydroLAKES · lago 78 ↗</a></dialog>
+<script type="module" src="js/app.js"></script></body></html>
+
+
